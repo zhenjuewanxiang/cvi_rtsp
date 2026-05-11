@@ -4,7 +4,7 @@ SRC = $(wildcard *.cpp)
 BIN=$(SRC:.cpp=)
 
 INNER_INC = -I../include -I$(CVI_TRACER_INC)
-INNER_LIB = -L../src -lcvi_rtsp -L../service -lcvi_rtsp_service
+INNER_LIB = -L../src -lcvi_rtsp -L../service -lcvi_rtsp_service -L../sample_lib -lsample
 
 CFLAGS += $(INNER_INC) $(MW_INC)
 LDFLAGS += -lpthread $(MW_LIB) $(MW_AUDIO_LIB) $(INNER_LIB)

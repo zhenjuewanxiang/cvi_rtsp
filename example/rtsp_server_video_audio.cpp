@@ -127,7 +127,7 @@ static CVI_S32 InitVpss(VPSS_GRP VpssGrp, VPSS_GRP_ATTR_S *stVpssGrpAttr)
         return s32Ret;
     }
 
-    s32Ret = SAMPLE_COMM_VI_Bind_VPSS(0, VpssGrp);
+    s32Ret = SAMPLE_COMM_VI_Bind_VPSS(0, 0, VpssGrp);
     if (s32Ret != CVI_SUCCESS) {
         SAMPLE_PRT("vi bind vpss failed. s32Ret: 0x%x !\n", s32Ret);
         return s32Ret;
@@ -203,11 +203,11 @@ CVI_S32 InitVI()
     memset(&stIniCfg, 0, sizeof(SAMPLE_INI_CFG_S));
     stIniCfg.enSource  = VI_PIPE_FRAME_SOURCE_DEV;
     stIniCfg.devNum    = 1;
-    stIniCfg.enSnsType = SONY_IMX327_MIPI_2M_30FPS_12BIT;
-    stIniCfg.enWDRMode = WDR_MODE_NONE;
-    stIniCfg.s32BusId  = 3;
-    stIniCfg.MipiDev   = 0xFF;
-    stIniCfg.u8UseDualSns = 0;
+    stIniCfg.enSnsType[0] = SONY_IMX327_MIPI_2M_30FPS_12BIT;
+    stIniCfg.enWDRMode[0] = WDR_MODE_NONE;
+    stIniCfg.s32BusId[0]  = 3;
+    stIniCfg.MipiDev[0]   = 0xFF;
+    stIniCfg.u8UseMultiSns = 0;
 
     DYNAMIC_RANGE_E    enDynamicRange   = DYNAMIC_RANGE_SDR8;
     PIXEL_FORMAT_E	   enPixFormat	    = PIXEL_FORMAT_YUV_PLANAR_420;
@@ -231,37 +231,23 @@ CVI_S32 InitVI()
     for (; s32WorkSnsId < stIniCfg.devNum; s32WorkSnsId++) {
         stViConfig.s32WorkingViNum				     = 1 + s32WorkSnsId;
         stViConfig.as32WorkingViId[s32WorkSnsId]		     = s32WorkSnsId;
-        stViConfig.astViInfo[s32WorkSnsId].stSnsInfo.enSnsType	     =
-            (s32WorkSnsId == 0) ? stIniCfg.enSnsType : stIniCfg.enSns2Type;
-        stViConfig.astViInfo[s32WorkSnsId].stSnsInfo.MipiDev	     =
-            (s32WorkSnsId == 0) ? stIniCfg.MipiDev : stIniCfg.Sns2MipiDev;
-        stViConfig.astViInfo[s32WorkSnsId].stSnsInfo.s32BusId	     =
-            (s32WorkSnsId == 0) ? stIniCfg.s32BusId : stIniCfg.s32Sns2BusId;
-        stViConfig.astViInfo[s32WorkSnsId].stSnsInfo.as16LaneId[0]   =
-            (s32WorkSnsId == 0) ? stIniCfg.as16LaneId[0] : stIniCfg.as16Sns2LaneId[0];
-        stViConfig.astViInfo[s32WorkSnsId].stSnsInfo.as16LaneId[1]   =
-            (s32WorkSnsId == 0) ? stIniCfg.as16LaneId[1] : stIniCfg.as16Sns2LaneId[1];
-        stViConfig.astViInfo[s32WorkSnsId].stSnsInfo.as16LaneId[2]   =
-            (s32WorkSnsId == 0) ? stIniCfg.as16LaneId[2] : stIniCfg.as16Sns2LaneId[2];
-        stViConfig.astViInfo[s32WorkSnsId].stSnsInfo.as16LaneId[3]   =
-            (s32WorkSnsId == 0) ? stIniCfg.as16LaneId[3] : stIniCfg.as16Sns2LaneId[3];
-        stViConfig.astViInfo[s32WorkSnsId].stSnsInfo.as16LaneId[4]   =
-            (s32WorkSnsId == 0) ? stIniCfg.as16LaneId[4] : stIniCfg.as16Sns2LaneId[4];
+        stViConfig.astViInfo[s32WorkSnsId].stSnsInfo.enSnsType       = stIniCfg.enSnsType[s32WorkSnsId];
+        stViConfig.astViInfo[s32WorkSnsId].stSnsInfo.MipiDev         = stIniCfg.MipiDev[s32WorkSnsId];
+        stViConfig.astViInfo[s32WorkSnsId].stSnsInfo.s32BusId        = stIniCfg.s32BusId[s32WorkSnsId];
+        stViConfig.astViInfo[s32WorkSnsId].stSnsInfo.as16LaneId[0]   = stIniCfg.as16LaneId[s32WorkSnsId][0];
+        stViConfig.astViInfo[s32WorkSnsId].stSnsInfo.as16LaneId[1]   = stIniCfg.as16LaneId[s32WorkSnsId][1];
+        stViConfig.astViInfo[s32WorkSnsId].stSnsInfo.as16LaneId[2]   = stIniCfg.as16LaneId[s32WorkSnsId][2];
+        stViConfig.astViInfo[s32WorkSnsId].stSnsInfo.as16LaneId[3]   = stIniCfg.as16LaneId[s32WorkSnsId][3];
+        stViConfig.astViInfo[s32WorkSnsId].stSnsInfo.as16LaneId[4]   = stIniCfg.as16LaneId[s32WorkSnsId][4];
 
-        stViConfig.astViInfo[s32WorkSnsId].stSnsInfo.as8PNSwap[0]   =
-            (s32WorkSnsId == 0) ? stIniCfg.as8PNSwap[0] : stIniCfg.as8Sns2PNSwap[0];
-        stViConfig.astViInfo[s32WorkSnsId].stSnsInfo.as8PNSwap[1]   =
-            (s32WorkSnsId == 0) ? stIniCfg.as8PNSwap[1] : stIniCfg.as8Sns2PNSwap[1];
-        stViConfig.astViInfo[s32WorkSnsId].stSnsInfo.as8PNSwap[2]   =
-            (s32WorkSnsId == 0) ? stIniCfg.as8PNSwap[2] : stIniCfg.as8Sns2PNSwap[2];
-        stViConfig.astViInfo[s32WorkSnsId].stSnsInfo.as8PNSwap[3]   =
-            (s32WorkSnsId == 0) ? stIniCfg.as8PNSwap[3] : stIniCfg.as8Sns2PNSwap[3];
-        stViConfig.astViInfo[s32WorkSnsId].stSnsInfo.as8PNSwap[4]   =
-            (s32WorkSnsId == 0) ? stIniCfg.as8PNSwap[4] : stIniCfg.as8Sns2PNSwap[4];
+        stViConfig.astViInfo[s32WorkSnsId].stSnsInfo.as8PNSwap[0]   = stIniCfg.as8PNSwap[s32WorkSnsId][0];
+        stViConfig.astViInfo[s32WorkSnsId].stSnsInfo.as8PNSwap[1]   = stIniCfg.as8PNSwap[s32WorkSnsId][1];
+        stViConfig.astViInfo[s32WorkSnsId].stSnsInfo.as8PNSwap[2]   = stIniCfg.as8PNSwap[s32WorkSnsId][2];
+        stViConfig.astViInfo[s32WorkSnsId].stSnsInfo.as8PNSwap[3]   = stIniCfg.as8PNSwap[s32WorkSnsId][3];
+        stViConfig.astViInfo[s32WorkSnsId].stSnsInfo.as8PNSwap[4]   = stIniCfg.as8PNSwap[s32WorkSnsId][4];
 
         stViConfig.astViInfo[s32WorkSnsId].stDevInfo.ViDev	     = 0;
-        stViConfig.astViInfo[s32WorkSnsId].stDevInfo.enWDRMode	     =
-            (s32WorkSnsId == 0) ? stIniCfg.enWDRMode : stIniCfg.enSns2WDRMode;
+        stViConfig.astViInfo[s32WorkSnsId].stDevInfo.enWDRMode	     = stIniCfg.enWDRMode[s32WorkSnsId];
 
         stViConfig.astViInfo[s32WorkSnsId].stPipeInfo.enMastPipeMode = enMastPipeMode;
         stViConfig.astViInfo[s32WorkSnsId].stPipeInfo.aPipe[0]	     = s32WorkSnsId;
@@ -276,7 +262,7 @@ CVI_S32 InitVI()
         stViConfig.astViInfo[s32WorkSnsId].stChnInfo.enCompressMode  = enCompressMode;
     }
 
-    s32Ret = SAMPLE_COMM_VI_GetSizeBySensor(stIniCfg.enSnsType, &enPicSize);
+    s32Ret = SAMPLE_COMM_VI_GetSizeBySensor(stIniCfg.enSnsType[0], &enPicSize);
     if (s32Ret != CVI_SUCCESS) {
         std::cout << "SAMPLE_COMM_VI_GetSizeBySensor failed, ret=" << s32Ret << std::endl;;
         return s32Ret;
@@ -337,7 +323,7 @@ int init()
 
 void finalize()
 {
-    SAMPLE_COMM_VI_UnBind_VPSS(0, 0);
+    SAMPLE_COMM_VI_UnBind_VPSS(0, 0, 0);
     CVI_BOOL abChnEnable[VPSS_MAX_PHY_CHN_NUM] = {0};
     for (int i = 0; i < 1; i++) {
         abChnEnable[i] = true;

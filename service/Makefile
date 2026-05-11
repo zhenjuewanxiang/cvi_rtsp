@@ -9,7 +9,7 @@ CXX_SRCS = $(filter-out venc_json.cpp, $(wildcard *.cpp))
 CXX_OBJS = $(CXX_SRCS:.cpp=.o)
 
 INNER_INC = -I../include
-INNER_LIB = -L ../src -lcvi_rtsp
+INNER_LIB = -L ../src -lcvi_rtsp -L ../sample_lib -lsample
 
 JSON_INC ?= -I./3rdparty/nlohmann_json/include
 
